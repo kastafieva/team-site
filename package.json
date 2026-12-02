@@ -1,0 +1,14 @@
+{
+  "name": "team-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Тренувальний проєкт для онбордингу: кожен додає свою вкладку в бокове меню через гілку, коміт і PR",
+  "scripts": {
+    "check": "node scripts/build.js --check",
+    "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

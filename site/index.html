@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Наша команда</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="brand">
+      <a href="#" class="logo">Наша команда</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
+    </div>
+    <nav id="nav" class="nav" aria-label="Вкладки команди"></nav>
+    <p class="side-foot" id="count"></p>
+  </aside>
+  <main class="main" id="main" tabindex="-1">
+    <div id="view"></div>
+  </main>
+</div>
+
+<template id="home">
+  <section class="home">
+    <h1>Знайомтеся: наша команда</h1>
+    <p>Тут у кожного є своя маленька вкладка в меню ліворуч. Хтось розповідає про себе, хтось пише побажання для таємного Санти, хтось робить щось корисне для себе.</p>
+    <p>Кожна вкладка потрапила сюди так само, як будь-яка зміна потрапляє на робочий сайт: гілка, коміт, PR, перевірка, злиття, деплой.</p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>

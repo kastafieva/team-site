@@ -1,0 +1,21 @@
+<style>
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 10px 0 10px 46px; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 9px; width: 30px; height: 30px; border-radius: 50%; background: #ff2e7e; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+</style>
+
+<h1>Як з’явилася ця вкладка</h1>
+<p>Її додали так само, як додасте свою ви. Кожна вкладка — це окрема папка в проєкті, а меню ліворуч збирається з цих папок саме.</p>
+
+<h2>Шлях від ідеї до меню</h2>
+<ol class="steps">
+  <li><b>Гілка.</b> Claude робить окрему чернетку, сайт від неї не змінюється.</li>
+  <li><b>Вкладка.</b> Ви кажете, що хочете бачити, і Claude створює вашу папку зі сторінкою.</li>
+  <li><b>Перегляд.</b> Claude показує сайт у вас на комп’ютері.</li>
+  <li><b>Коміт і пуш.</b> Зміну збережено й відправлено на GitHub.</li>
+  <li><b>PR і перевірка.</b> GitHub автоматично перевіряє, що все гаразд.</li>
+  <li><b>Злиття і деплой.</b> Після злиття вкладка сама з’являється тут для всіх.</li>
+</ol>
+
+<h2>Що можна зробити у своїй вкладці</h2>
+<p>Розповісти про себе, написати побажання для таємного Санти, зібрати улюблені книжки, фільми чи місця, зробити свою шпаргалку. Головне — нічого приватного: без телефонів, адрес і паролів.</p>

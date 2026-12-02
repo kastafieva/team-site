@@ -1,0 +1,20 @@
+# Перевірки (CI): запускаються автоматично на кожен PR.
+# Якщо тут червоний хрестик, у PR є помилка. Попросіть Claude: «Виправ помилки перевірки в моєму PR».
+name: Перевірка
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Вкладки заповнені правильно
+        run: npm run check
+      - name: Сайт збирається
+        run: npm run build
