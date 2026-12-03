@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Наша команда</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="shell">
   <aside class="side" id="side">
     <div class="brand">
-      <a href="#" class="logo">Наша команда</a>
+      <a href="#" class="logo"><span class="star" aria-hidden="true">✦</span>Наша команда</a>
       <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
     </div>
     <nav id="nav" class="nav" aria-label="Вкладки команди"></nav>
@@ -23,9 +25,20 @@
 
 <template id="home">
   <section class="home">
-    <h1>Знайомтеся: наша команда</h1>
-    <p>Тут у кожного є своя маленька вкладка в меню ліворуч. Хтось розповідає про себе, хтось пише побажання для таємного Санти, хтось робить щось корисне для себе.</p>
-    <p>Кожна вкладка потрапила сюди так само, як будь-яка зміна потрапляє на робочий сайт: гілка, коміт, PR, перевірка, злиття, деплой.</p>
+    <header class="hero">
+      <h1>Знайомтеся: наша команда</h1>
+      <p class="lead">Кожна кулька на гірлянді — вкладка когось із нас. Натисніть, щоб познайомитися, дізнатися побажання для таємного Санти чи підглянути, що хтось зробив для себе.</p>
+    </header>
+    <div class="garland" id="garland" role="list" aria-label="Вкладки команди на гірлянді"></div>
+    <div class="how">
+      <h2>Як повісити свою кульку</h2>
+      <ol>
+        <li><b>Відкрийте Vibe Desktop</b> і увійдіть у GitHub. Під час воркшопу проєкт <code>team-site</code> з'явиться у списку сам.</li>
+        <li><b>Напишіть Claude</b>: «Хочу створити свою вкладку в меню сайту».</li>
+        <li><b>Коли вкладка готова</b>, Claude відправить її на перевірку, ведуча прийме — і кулька з'явиться тут.</li>
+      </ol>
+    </div>
+    <h2 class="tiles-title">Усі вкладки</h2>
     <div class="tiles" id="tiles"></div>
   </section>
 </template>
