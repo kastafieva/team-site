@@ -1,0 +1,80 @@
+# Автозлиття вкладок: коли перевірка PR пройшла і PR змінює лише одну папку
+# вкладки в tabs/, робот сам зливає його в main і запускає деплой.
+# Усе інше (site/, scripts/, .github/, кілька вкладок, службові вкладки)
+# чекає на власника проєкту.
+#
+# Працює з версії в main (workflow_run), тож PR не може змінити ці правила.
+# Код із PR тут не запускається: перевіряється лише список змінених файлів.
+name: Автозлиття вкладок
+
+on:
+  workflow_run:
+    workflows: [Перевірка]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  merge:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Злити PR, якщо він змінює лише одну вкладку
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          # Службові вкладки: їх змінює лише власник, через звичайний PR.
+          PROTECTED: "_template ai-onboarding yak-tse-pratsiuie"
+        run: |
+          pr=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" \
+            --jq '[.[] | select(.state == "open" and .base.ref == "main")][0].number // empty')
+          if [ -z "$pr" ]; then
+            echo "Немає відкритого PR у main для цього коміту."
+            exit 0
+          fi
+
+          # Після перевірки в PR не мало з'явитися нових комітів.
+          head=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.sha')
+          if [ "$head" != "$HEAD_SHA" ]; then
+            echo "У PR #$pr з'явилися нові коміти; чекаємо на їхню перевірку."
+            exit 0
+          fi
+
+          gh api --paginate "repos/$REPO/pulls/$pr/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+
+          if ! python3 - <<'PY'
+          import os, sys
+          files = [l.strip() for l in open("files.txt") if l.strip()]
+          protected = set(os.environ["PROTECTED"].split())
+          folders = set()
+          for f in files:
+              parts = f.split("/")
+              if len(parts) < 3 or parts[0] != "tabs":
+                  print(f"Змінено файл поза вкладками: {f}")
+                  sys.exit(1)
+              folders.add(parts[1])
+          if len(folders) != 1:
+              print(f"Змінено кілька вкладок: {', '.join(sorted(folders))}")
+              sys.exit(1)
+          folder = folders.pop()
+          if folder in protected or folder.startswith("_"):
+              print(f"Службова вкладка: {folder}")
+              sys.exit(1)
+          print(f"Змінено лише вкладку {folder}")
+          PY
+          then
+            echo "PR #$pr чекає на власника проєкту."
+            exit 0
+          fi
+
+          gh pr merge "$pr" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
+          gh pr comment "$pr" --repo "$REPO" \
+            --body "Перевірка пройшла — вкладку додано автоматично. За кілька хвилин вона з'явиться на сайті."
+
+          # Злиття від імені робота не запускає деплой само, тож запускаємо його явно.
+          gh workflow run deploy.yml --repo "$REPO" --ref main

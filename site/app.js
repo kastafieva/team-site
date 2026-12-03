@@ -9,6 +9,9 @@
   const count = document.getElementById('count');
   const main = document.getElementById('main');
   let tabs = [];
+  // Pinned tabs (like Онбординг) sit under Головна in the menu and never hang on the garland.
+  const people = () => tabs.filter((t) => !t.pinned);
+  const pinnedTabs = () => tabs.filter((t) => t.pinned);
 
   // Базовий вигляд усередині кожної вкладки; людина може перевизначити його своїм <style>.
   const BASE = `:host{display:block}
@@ -68,12 +71,13 @@ a{color:var(--accent)}`;
     home.href = '#';
     home.innerHTML = '<span class="ic" style="--c:#f2b33d">✦</span><span><b>Головна</b><small>Гірлянда команди</small></span>';
     nav.append(home);
+    pinnedTabs().forEach((t) => nav.append(link(t)));
     const sep = document.createElement('div');
     sep.className = 'sep';
     sep.textContent = 'Вкладки команди';
     nav.append(sep);
-    tabs.forEach((t, i) => nav.append(link({ ...t, color: colorOf(t, i) })));
-    count.textContent = `Кульок на гірлянді: ${tabs.length}`;
+    people().forEach((t, i) => nav.append(link({ ...t, color: colorOf(t, i) })));
+    count.textContent = `Кульок на гірлянді: ${people().length}`;
   };
 
   // The garland: every tab hangs on a string as a bauble in its person's colour.
@@ -81,7 +85,7 @@ a{color:var(--accent)}`;
   const drawGarland = (box) => {
     const W = Math.max(280, box.clientWidth);
     const per = Math.max(3, Math.min(9, Math.floor(W / 100)));
-    const items = tabs.map((t, i) => ({ t, color: colorOf(t, i) }));
+    const items = people().map((t, i) => ({ t, color: colorOf(t, i) }));
     const slots = items.length + 1; // one empty bauble: "your tab here"
     const rows = Math.ceil(slots / per);
     const rowH = 170;
@@ -123,8 +127,8 @@ a{color:var(--accent)}`;
     const node = document.getElementById('home').content.cloneNode(true);
     const tiles = node.getElementById('tiles');
     const garland = node.getElementById('garland');
-    if (!tabs.length) tiles.outerHTML = '<p class="empty">Поки що вкладок немає. Перша може бути вашою.</p>';
-    else tabs.forEach((t, i) => {
+    if (!people().length) tiles.outerHTML = '<p class="empty">Поки що вкладок немає. Перша може бути вашою.</p>';
+    else people().forEach((t, i) => {
       const a = link({ ...t, color: colorOf(t, i) });
       tiles.append(a);
     });
@@ -151,8 +155,7 @@ a{color:var(--accent)}`;
     style.textContent = BASE;
     const page = document.createElement('div');
     page.className = 'page';
-    const i = tabs.indexOf(t);
-    page.style.setProperty('--accent', colorOf(t, i));
+    page.style.setProperty('--accent', t.pinned ? t.color || '#e2364b' : colorOf(t, people().indexOf(t)));
     page.append(clean(html, t.slug));
     root.append(style, page);
     view.replaceChildren(host);

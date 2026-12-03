@@ -1,262 +1,472 @@
-<!-- Онбординг: як працювати з AI у вайбкодингу.
-     Це каркас сторінки: структура й стилі готові, текст у кожному блоці — приклад, його можна замінити.
-     Щоб додати ще один пункт, скопіюйте сусідній блок (картку, крок, питання) і змініть текст. -->
 <style>
-  .page { max-width: 820px; }
-  .muted { color: color-mix(in srgb, currentColor 65%, transparent); }
-  .soft { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-  .line { border: 1.5px solid color-mix(in srgb, currentColor 14%, transparent); }
+  .page { max-width: 1000px; }
+  .lead { font-size: 18px; color: var(--mute); max-width: 40em; }
+  :host { --mute: light-dark(#566a63, #9db3aa); --line: light-dark(#dfe8e4, #1f3a32); --card: light-dark(#ffffff, #12211c);
+          --pine: light-dark(#123c34, #6f9c8e); --berry: #e2364b; --gold: #f2b33d; --blue: #2f80ed; --green: #12a37a; }
+  section { margin-top: 44px; }
+  h2 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: var(--mute); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; color: #fff; }
+  .bad .tag { background: var(--berry); }
+  .good .tag { background: var(--green); }
+  .quote { font-size: 17px; font-weight: 600; margin: 12px 0 10px; }
+  .card ul { margin: 0; padding-left: 20px; }
+  .card li { margin: 4px 0; }
 
-  /* Нотатка-чернетка вгорі — приберіть її, коли текст буде готовий */
-  .draft { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin: 0 0 24px; border: 1.5px dashed var(--accent); border-radius: 12px; font-size: 14px; }
-  .draft b { color: var(--accent); }
+  /* шлях зміни */
+  .route { display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: center; }
+  .stop { padding: 8px 14px; border-radius: 99px; background: var(--card); border: 1.5px solid var(--line); font-weight: 600; white-space: nowrap; }
+  .stop small { display: block; font-weight: 400; font-size: 12px; color: var(--mute); }
+  .stop.you { border-color: var(--gold); }
+  .stop.host { border-color: var(--berry); }
+  .arrow { color: var(--mute); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 14px; color: var(--mute); }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 2px solid var(--line); }
+  .legend .l-you::before { border-color: var(--gold); }
+  .legend .l-host::before { border-color: var(--berry); }
 
-  /* Шапка */
-  .hero { position: relative; overflow: hidden; padding: 28px 28px 24px; border-radius: 24px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 4%, transparent)); }
-  .hero::after { content: "✨"; position: absolute; right: 22px; top: 14px; font-size: 64px; opacity: .25; animation: float 5s ease-in-out infinite; }
-  @keyframes float { 50% { transform: translateY(-8px) rotate(8deg); } }
-  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-  .hero h1 { max-width: 15em; }
-  .hero .lead { font-size: 18px; max-width: 34em; margin: 0; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 20px; }
-  .facts div { padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, Canvas 70%, transparent); }
-  .facts b { display: block; font-size: 20px; font-family: Manrope, Inter, sans-serif; }
-  .facts span { font-size: 13px; }
+  /* localhost чи сайт */
+  .places .card { border-top: 6px solid var(--c); }
+  .places h3 { margin: 14px 0 6px; font-size: 19px; }
+  .addr { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--c) 14%, transparent); overflow: hidden; }
+  .addr code { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dots { display: flex; gap: 5px; flex: none; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--mute); opacity: .5; }
 
-  /* Заголовок розділу з номером */
-  .sec { margin-top: 44px; }
-  .sec > h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; }
-  .sec > h2 .n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 16px; }
-  .sec > .intro { margin: 0 0 16px; }
+  /* шлях для людини */
+  .mine { margin-top: 26px; padding: 22px; border-radius: 20px; background: color-mix(in srgb, var(--gold) 9%, transparent); }
+  .mine h3 { margin: 0 0 4px; font-size: 21px; }
+  .mine .sub { margin-bottom: 16px; }
+  .m-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; position: relative; }
+  .m-step { position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 14px 16px; }
+  .m-step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #10211c; font-weight: 800; font-size: 15px; }
+  .m-step.check .n, .m-step.fix .n { background: var(--berry); color: #fff; }
+  .m-step.send .n { background: var(--green); color: #fff; }
+  .m-step b { display: block; font-size: 17px; margin: 8px 0 4px; }
+  .m-step p { margin: 0; font-size: 14px; }
+  .m-step q { display: block; margin-top: 8px; font-size: 13px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 12%, transparent); quotes: "«" "»"; }
+  .m-step:nth-child(-n+4)::after { content: "→"; position: absolute; right: -11px; top: 18px; color: var(--mute); font-size: 15px; }
+  .m-loop { grid-column: 3 / 5; text-align: center; font-size: 13px; font-weight: 600; color: var(--berry); border: 2px dashed var(--berry); border-top: 0; border-radius: 0 0 16px 16px; padding: 4px 8px 6px; margin-top: -4px; }
+  .m-after { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 15px; }
+  .m-after span { padding: 6px 12px; border-radius: 99px; background: var(--card); border: 1.5px solid var(--line); }
+  @media (max-width: 760px) { .m-steps { grid-template-columns: minmax(0, 1fr); } .m-step:nth-child(-n+4)::after { content: "↓"; right: 14px; top: auto; bottom: -15px; } .m-loop { grid-column: auto; border: 2px dashed var(--berry); border-radius: 12px; } }
 
-  /* Картки */
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; }
-  .card { padding: 16px 18px; border-radius: 16px; }
-  .card .ic { font-size: 24px; line-height: 1; margin-bottom: 10px; }
-  .card h3 { margin: 0 0 4px; font-size: 16px; }
-  .card p { margin: 0; font-size: 15px; }
+  /* приклади промптів */
+  .ex { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; margin-top: 14px; border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); }
+  .ex > div { padding: 16px 18px; }
+  .ex .v { border-right: 1.5px solid var(--line); }
+  .ex .tag { margin-bottom: 8px; }
+  .ex .v .tag { background: var(--berry); } .ex .c .tag { background: var(--green); }
+  .ex q { display: block; font-weight: 600; quotes: "«" "»"; }
+  .ex small { display: block; color: var(--mute); margin-top: 6px; font-size: 14px; }
+  .ex .save { grid-column: 1 / -1; border-top: 1.5px solid var(--line); background: color-mix(in srgb, var(--green) 7%, transparent); display: grid; grid-template-columns: 11em minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; }
+  .ex .save .bars { display: grid; gap: 6px; }
+  .ex .save .bar { height: 12px; }
+  .ex .save .bar i { animation: grow 1.4s ease-out both; }
+  .ex .save .bv i { background: var(--berry); width: 100%; }
+  .ex .save .bc i { background: var(--green); }
+  .ex .save > span small { display: block; font-size: 12px; margin: 0; }
+  .ex .save strong { font-size: 20px; color: var(--green); white-space: nowrap; font-family: Manrope, Inter, sans-serif; }
+  @media (max-width: 700px) { .ex { grid-template-columns: minmax(0, 1fr); } .ex .v { border-right: 0; border-bottom: 1.5px solid var(--line); } .ex .save { grid-template-columns: minmax(0, 1fr) auto; } .ex .save > span:first-child { grid-column: 1 / -1; } }
 
-  /* Кроки */
-  .steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
-  .steps li { counter-increment: s; position: relative; padding: 0 0 20px 52px; }
-  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--accent); border: 2px solid var(--accent); }
-  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 38px; bottom: 4px; width: 2px; background: color-mix(in srgb, var(--accent) 30%, transparent); }
-  .steps h3 { margin: 4px 0 2px; font-size: 16px; }
-  .steps p { margin: 0; }
+  .bigtip { margin-top: 18px; padding: 18px 22px; border-radius: 16px; background: color-mix(in srgb, var(--berry) 11%, transparent); border-left: 6px solid var(--berry); font-size: 20px; font-weight: 700; line-height: 1.4; font-family: Manrope, Inter, sans-serif; }
 
-  /* Погано / добре */
-  .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
-  .compare > div { padding: 16px 18px; border-radius: 16px; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 10px; border-radius: 99px; margin-bottom: 10px; }
-  .bad { background: color-mix(in srgb, #e2364b 9%, transparent); }
-  .bad .tag { background: #e2364b; color: #fff; }
-  .good { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-  .good .tag { background: var(--accent); color: #fff; }
-  .prompt { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, Canvas 75%, transparent); font-style: italic; }
-  .why { margin: 0; font-size: 14px; }
+  /* вартість промпту */
+  .cost { margin-top: 16px; }
+  .cost-row { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; align-items: center; margin: 10px 0; }
+  .bar { height: 18px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 9px; }
+  .bar.long i { width: 92%; background: var(--berry); animation: grow 1.6s ease-out both; }
+  .bar.short i { width: 18%; background: var(--green); animation: grow 1.6s ease-out both; }
+  .note { font-size: 13px; color: var(--mute); margin-top: 8px; }
+  @keyframes grow { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
 
-  /* Робочий цикл */
-  .loop { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; list-style: none; padding: 0; margin: 0; }
-  .loop li { flex: 1 1 130px; padding: 14px; border-radius: 16px; text-align: center; }
-  .loop li b { display: block; font-size: 15px; }
-  .loop li span { font-size: 13px; }
-  .loop li .ic { display: block; font-size: 26px; margin-bottom: 6px; }
-  .loop-note { margin: 10px 0 0; font-size: 14px; text-align: center; }
+  /* хто платить */
+  .grid3.who { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .who .card { border-top: 6px solid var(--c); }
+  .who h3 { margin: 6px 0 4px; font-size: 19px; }
+  .payer { font-weight: 700; color: var(--c); }
+  .who p { margin: 8px 0 0; }
 
-  /* Можна / не можна */
-  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
-  .rules > div { padding: 16px 18px; border-radius: 16px; }
-  .rules h3 { margin: 0 0 8px; font-size: 16px; }
-  .rules ul { list-style: none; padding: 0; margin: 0; }
-  .rules li { position: relative; padding: 4px 0 4px 28px; }
-  .rules li::before { position: absolute; left: 0; top: 4px; font-weight: 700; }
-  .yes li::before { content: "✓"; color: var(--accent); }
-  .no li::before { content: "✕"; color: #e2364b; }
+  /* ліміт */
+  .tanks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+  .tank { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .glass { width: 56px; height: 96px; border-radius: 14px; border: 2px solid var(--pine); position: relative; overflow: hidden; }
+  .glass i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--gold); animation: drain 6s ease-in-out infinite alternate; }
+  .glass.week i { background: var(--blue); animation-duration: 9s; }
+  @keyframes drain { from { height: 85%; } to { height: 25%; } }
+  .tank b { display: block; font-size: 18px; }
+  .fast { margin-top: 14px; }
+  .fast li::marker { color: var(--berry); }
+  .tips li::marker { color: var(--green); }
 
-  /* Словничок */
-  .glossary { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 0; border-radius: 16px; overflow: hidden; }
-  .glossary dt, .glossary dd { margin: 0; padding: 10px 16px; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
-  .glossary dt:first-of-type, .glossary dt:first-of-type + dd { border-top: 0; }
-  .glossary dt { font-weight: 700; color: var(--accent); }
+  /* безпека */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+  .yes h3 { color: var(--green); }
+  .no h3 { color: var(--berry); }
+  .rules h3 { font-size: 18px; margin: 0 0 8px; }
+  .alarm { margin-top: 14px; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--berry) 12%, transparent); }
 
-  /* Питання */
-  details { border-radius: 14px; margin-bottom: 8px; }
-  summary { cursor: pointer; list-style: none; padding: 12px 44px 12px 16px; font-weight: 600; position: relative; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--accent); transition: transform .2s; }
-  details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
-  details > p { margin: 0; padding: 0 16px 14px; }
-
-  /* Чекліст */
-  .check { list-style: none; padding: 18px 20px; margin: 0; border-radius: 18px; columns: 2 220px; column-gap: 24px; }
-  .check li { position: relative; padding: 5px 0 5px 32px; break-inside: avoid; }
-  .check li::before { content: ""; position: absolute; left: 0; top: 7px; width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--accent); }
-
-  /* Фінальна підказка */
-  .help { display: flex; gap: 16px; align-items: center; margin-top: 44px; padding: 20px 22px; border-radius: 20px; background: var(--accent); color: #fff; }
-  .help .ic { font-size: 36px; line-height: 1; }
-  .help h2 { margin: 0 0 4px; font-size: 20px; }
-  .help p { margin: 0; opacity: .92; }
-
-  @media (prefers-reduced-motion: reduce) { .hero::after { animation: none; } }
-  @media (max-width: 520px) {
-    .hero { padding: 22px 18px 18px; }
-    .hero::after { font-size: 44px; }
-    .glossary { grid-template-columns: 1fr; }
-    .glossary dd { border-top: 0; padding-top: 0; }
-    .help { flex-direction: column; align-items: flex-start; }
-  }
+  /* золоті правила і словничок */
+  .gold { counter-reset: g; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+  .gold li { counter-increment: g; position: relative; padding: 14px 16px 14px 54px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; }
+  .gold li::before { content: counter(g); position: absolute; left: 14px; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #10211c; display: grid; place-items: center; font-weight: 700; }
+  .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 24px; }
+  .words div { padding: 8px 0; border-top: 1.5px solid var(--line); }
+  .words b { display: block; }
+  .words span { color: var(--mute); font-size: 15px; }
+  .src { font-size: 13px; color: var(--mute); margin-top: 40px; }
+  @media (prefers-reduced-motion: reduce) { .bar i, .glass i { animation: none; } }
 </style>
 
-<p class="draft"><span>✏️</span><span><b>Чернетка.</b> Структура сторінки готова, а текст у блоках — лише приклад. Приберіть цю нотатку, коли заповните сторінку.</span></p>
+<h1>Онбординг: працюємо з Claude розумно й безпечно</h1>
+<p class="lead">Короткі нотатки для всіх, хто вайбкодить у команді: як просити, що це коштує, кому, і як не підставити компанію.</p>
 
-<!-- ШАПКА -->
-<header class="hero">
-  <span class="eyebrow">Онбординг · AI для вайбкодерів</span>
-  <h1>Як працювати з AI, навіть якщо ви не програмуєте</h1>
-  <p class="lead">Коротко про те, як ставити задачі AI-помічнику, перевіряти результат і не зламати нічого важливого.</p>
-  <div class="facts">
-    <div><b>15 хв</b><span class="muted">щоб прочитати</span></div>
-    <div><b>0</b><span class="muted">рядків коду від вас</span></div>
-    <div><b>7</b><span class="muted">кроків до першої зміни</span></div>
+<section>
+  <h2>Шлях зміни: від ідеї до сайту</h2>
+  <p class="sub">Майже все робить Claude у Vibe Desktop. Ви — кажете, що треба, і дивитеся результат.</p>
+<style>
+  .route2 { position: relative; }
+  .route2 > input { position: absolute; opacity: 0; pointer-events: none; }
+  .r-stops { display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: center; }
+  .r-stops label { cursor: pointer; padding: 8px 14px; border-radius: 99px; background: var(--card); border: 1.5px solid var(--line); font-weight: 600; white-space: nowrap; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+  .r-stops label small { display: block; font-weight: 400; font-size: 12px; color: var(--mute); }
+  .r-stops label:hover { transform: translateY(-2px); border-color: var(--k, var(--line)); }
+  .r-stops .you { --k: var(--gold); border-color: var(--gold); }
+  .r-stops .host { --k: var(--berry); border-color: var(--berry); }
+  .r-stops .arrow { color: var(--mute); }
+  .r-hint { font-size: 14px; color: var(--mute); margin: 10px 0 0; }
+
+  .r-panel { display: none; margin-top: 16px; padding: 20px 22px; border-radius: 18px; background: var(--card); border: 1.5px solid var(--line); border-left: 6px solid var(--k, var(--pine)); animation: r-in .35s ease-out; }
+  @keyframes r-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .r-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .r-num { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--k, var(--pine)); color: #fff; font-weight: 800; font-size: 18px; }
+  .r-head h3 { margin: 0; font-size: 22px; }
+  .r-who { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--k, var(--pine)) 16%, transparent); }
+  .r-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 22px; margin-top: 14px; }
+  .r-rows b { display: block; font-size: 13px; color: var(--mute); font-weight: 600; margin-bottom: 2px; }
+  .r-rows p { margin: 0; }
+  .r-say { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--k, var(--pine)) 10%, transparent); }
+  .r-say b { display: block; font-size: 13px; color: var(--mute); font-weight: 600; }
+
+  /* який крок вибрано */
+  #r1:checked ~ .r-stops [for=r1], #r2:checked ~ .r-stops [for=r2], #r3:checked ~ .r-stops [for=r3],
+  #r4:checked ~ .r-stops [for=r4], #r5:checked ~ .r-stops [for=r5], #r6:checked ~ .r-stops [for=r6],
+  #r7:checked ~ .r-stops [for=r7], #r8:checked ~ .r-stops [for=r8], #r9:checked ~ .r-stops [for=r9]
+  { background: var(--k, var(--pine)); border-color: var(--k, var(--pine)); color: #fff; }
+  #r1:checked ~ .r-stops [for=r1] small, #r2:checked ~ .r-stops [for=r2] small, #r3:checked ~ .r-stops [for=r3] small,
+  #r4:checked ~ .r-stops [for=r4] small, #r5:checked ~ .r-stops [for=r5] small, #r6:checked ~ .r-stops [for=r6] small,
+  #r7:checked ~ .r-stops [for=r7] small, #r8:checked ~ .r-stops [for=r8] small, #r9:checked ~ .r-stops [for=r9] small
+  { color: rgba(255,255,255,.85); }
+  #r1:checked ~ .p1, #r2:checked ~ .p2, #r3:checked ~ .p3, #r4:checked ~ .p4, #r5:checked ~ .p5,
+  #r6:checked ~ .p6, #r7:checked ~ .p7, #r8:checked ~ .p8, #r9:checked ~ .p9 { display: block; }
+  /* клавіатура: стрілки перемикають кроки */
+  #r1:focus-visible ~ .r-stops [for=r1], #r2:focus-visible ~ .r-stops [for=r2], #r3:focus-visible ~ .r-stops [for=r3],
+  #r4:focus-visible ~ .r-stops [for=r4], #r5:focus-visible ~ .r-stops [for=r5], #r6:focus-visible ~ .r-stops [for=r6],
+  #r7:focus-visible ~ .r-stops [for=r7], #r8:focus-visible ~ .r-stops [for=r8], #r9:focus-visible ~ .r-stops [for=r9]
+  { outline: 3px solid var(--gold); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .r-panel { animation: none; } .r-stops label { transition: none; } }
+</style>
+
+<div class="route2">
+  <input type="radio" name="route" id="r1" checked>
+  <input type="radio" name="route" id="r2">
+  <input type="radio" name="route" id="r3">
+  <input type="radio" name="route" id="r4">
+  <input type="radio" name="route" id="r5">
+  <input type="radio" name="route" id="r6">
+  <input type="radio" name="route" id="r7">
+  <input type="radio" name="route" id="r8">
+  <input type="radio" name="route" id="r9">
+
+  <div class="r-stops">
+    <label for="r1" class="you">Ідея<small>ви</small></label><span class="arrow">→</span>
+    <label for="r2">Гілка<small>окрема чернетка</small></label><span class="arrow">→</span>
+    <label for="r3" class="you">Зміни<small>ви дивитесь</small></label><span class="arrow">→</span>
+    <label for="r4">Коміт<small>збереження</small></label><span class="arrow">→</span>
+    <label for="r5">Пуш<small>на GitHub</small></label><span class="arrow">→</span>
+    <label for="r6">PR<small>«прийміть мої зміни»</small></label><span class="arrow">→</span>
+    <label for="r7">Перевірки<small>тести й рев’ю</small></label><span class="arrow">→</span>
+    <label for="r8" class="host">Злиття<small>AI, якщо все гаразд</small></label><span class="arrow">→</span>
+    <label for="r9">Деплой<small>сайт оновився сам</small></label>
   </div>
-</header>
+  <p class="r-hint">Натисніть на будь-який крок, щоб дізнатися, що там відбувається. Жовті кроки робите ви, червоний — AI на GitHub, решту — Claude і GitHub самі.</p>
 
-<!-- 1. ЩО ТАКЕ ВАЙБКОДИНГ -->
-<section class="sec">
-  <h2><span class="n">1</span>Що таке вайбкодинг</h2>
-  <p class="intro muted">Одне-два речення: ви описуєте ідею звичайними словами, а AI пише й запускає код.</p>
-  <div class="cards">
-    <div class="card soft"><div class="ic">💬</div><h3>Ви описуєте</h3><p>Що хочете бачити й навіщо — як колезі.</p></div>
-    <div class="card soft"><div class="ic">🤖</div><h3>AI робить</h3><p>Пише код, запускає його й показує результат.</p></div>
-    <div class="card soft"><div class="ic">👀</div><h3>Ви перевіряєте</h3><p>Дивитесь, клікаєте, просите змінити.</p></div>
-  </div>
-</section>
-
-<!-- 2. ПЕРШИЙ ДЕНЬ -->
-<section class="sec">
-  <h2><span class="n">2</span>Перший день: з чого почати</h2>
-  <p class="intro muted">Кроки по порядку. Щоб додати крок, скопіюйте один пункт списку.</p>
-  <ol class="steps">
-    <li><h3>Отримайте доступ</h3><p>До якого інструмента й у кого його попросити.</p></li>
-    <li><h3>Встановіть програму</h3><p>Яку саме і де її знайти.</p></li>
-    <li><h3>Відкрийте проєкт</h3><p>Де лежить командний проєкт і як його відкрити.</p></li>
-    <li><h3>Зробіть першу маленьку зміну</h3><p>Наприклад, власну вкладку на цьому сайті.</p></li>
-    <li><h3>Відправте на перевірку</h3><p>Хто переглядає зміни й скільки це займає.</p></li>
-  </ol>
-</section>
-
-<!-- 3. ЯК ГОВОРИТИ З AI -->
-<section class="sec">
-  <h2><span class="n">3</span>Як ставити задачу AI</h2>
-  <p class="intro muted">Покажіть різницю на прикладі: розмитий запит і зрозумілий.</p>
-  <div class="compare">
-    <div class="bad">
-      <span class="tag">Так собі</span>
-      <p class="prompt">«Зроби гарно»</p>
-      <p class="why muted">Чому погано: незрозуміло, що саме, де і для кого.</p>
+  <article class="r-panel p1" style="--k: var(--gold)">
+    <div class="r-head"><span class="r-num">1</span><h3>Ідея</h3><span class="r-who">робите ви</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Ви звичайними словами описуєте, що хочете побачити і для кого. Код писати не треба.</p></div>
+      <div><b>На що схоже</b><p>Замовлення в ресторані: ви кажете «хочу борщ», а рецепт кухар знає сам.</p></div>
     </div>
-    <div class="good">
-      <span class="tag">Краще</span>
-      <p class="prompt">«На головній додай кнопку “Написати нам” під заголовком, у фірмовому кольорі»</p>
-      <p class="why muted">Чому добре: є місце, дія і як має виглядати.</p>
+    <p class="r-say"><b>Що написати Claude</b>«Хочу на своїй вкладці розділ “Хобі” з трьома пунктами. Спершу розпиши план, нічого не змінюй».</p>
+  </article>
+
+  <article class="r-panel p2">
+    <div class="r-head"><span class="r-num">2</span><h3>Гілка</h3><span class="r-who">робить Claude</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Claude робить окрему копію коду для вашої задачі. Що б ви там не пробували, робочий сайт не зміниться.</p></div>
+      <div><b>На що схоже</b><p>Копія документа «для себе»: правите скільки хочете, оригінал цілий.</p></div>
+    </div>
+    <p class="r-say"><b>Що написати Claude</b>Нічого: Claude і Vibe Desktop роблять гілку самі. Одна задача — одна гілка.</p>
+  </article>
+
+  <article class="r-panel p3" style="--k: var(--gold)">
+    <div class="r-head"><span class="r-num">3</span><h3>Зміни</h3><span class="r-who">Claude пише, ви дивитесь</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Claude змінює код, а ви дивитесь результат у себе на <code>localhost</code>. Його бачите лише ви. Збирайте правки разом: одне продумане прохання дешевше за десять дрібних.</p></div>
+      <div><b>На що схоже</b><p>Список покупок: краще один раз сходити з повним списком, ніж бігати в магазин за кожною дрібницею.</p></div>
+    </div>
+    <p class="r-say"><b>Що написати Claude</b>«Зроби фон теплішим, заголовки більшими і додай розділ “Хобі” з трьома пунктами» — а не три окремі повідомлення. Потім: «Покажи мені сайт».</p>
+  </article>
+
+  <article class="r-panel p4">
+    <div class="r-head"><span class="r-num">4</span><h3>Коміт</h3><span class="r-who">робить Claude</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Збереження зміни з коротким підписом, що змінилося. До будь-якого збереження можна повернутися.</p></div>
+      <div><b>На що схоже</b><p>Кнопка «Зберегти версію» з нотаткою «додала розділ про хобі».</p></div>
+    </div>
+    <p class="r-say"><b>Що написати Claude</b>Зазвичай нічого: зберігає сам. Щось зіпсувалося — «Поверни все як було до останнього збереження».</p>
+  </article>
+
+  <article class="r-panel p5">
+    <div class="r-head"><span class="r-num">5</span><h3>Пуш</h3><span class="r-who">робить Claude</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Збереження їдуть з вашого комп’ютера на GitHub, у спільну папку проєкту. Тепер їх бачать колеги, але сайт ще не змінився.</p></div>
+      <div><b>На що схоже</b><p>Завантажити файл з ноутбука у спільну папку на Google Диску.</p></div>
+    </div>
+    <p class="r-say"><b>Що написати Claude</b>Нічого: Vibe Desktop відправляє зміни сам.</p>
+  </article>
+
+  <article class="r-panel p6">
+    <div class="r-head"><span class="r-num">6</span><h3>PR, pull request</h3><span class="r-who">відкриває Claude</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Запит «додайте мої зміни в головну версію». Поки його не прийняли, сайт живе як раніше.</p></div>
+      <div><b>На що схоже</b><p>Віддати чернетку редактору з проханням вставити її в книжку.</p></div>
+    </div>
+    <p class="r-say"><b>Що написати Claude</b>Коли все подобається: «Готово, відправ на перевірку».</p>
+  </article>
+
+  <article class="r-panel p7">
+    <div class="r-head"><span class="r-num">7</span><h3>Перевірки</h3><span class="r-who">GitHub автоматично</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Автоматичні тести перевіряють, що все збирається і нічого не зламалося. В робочих проєктах Claude ще й переглядає зміни — це вже за рахунок компанії.</p></div>
+      <div><b>На що схоже</b><p>Перевірка орфографії, яка вмикається сама, і редактор, що вичитує текст.</p></div>
+    </div>
+    <p class="r-say"><b>Що написати Claude</b>Червоний хрестик — не страшно: «Виправ помилки перевірки».</p>
+  </article>
+
+  <article class="r-panel p8" style="--k: var(--berry)">
+    <div class="r-head"><span class="r-num">8</span><h3>Злиття</h3><span class="r-who">AI автоматично</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Зміни потрапляють у main — головну версію. У D2 це робить AI на GitHub: якщо тести і AI-рев’ю не знайшли проблем, він зливає PR сам. Знайшов проблему — PR чекає, поки її виправлять. На цьому сайті вкладка теж зливається сама після зеленої перевірки.</p></div>
+      <div><b>На що схоже</b><p>Редактор вставив вашу правку в чистовик.</p></div>
+    </div>
+    <p class="r-say"><b>Що написати Claude</b>Нічого: Claude у вас на ноутбуці PR не зливає, це робить AI на GitHub після перевірки.</p>
+  </article>
+
+  <article class="r-panel p9">
+    <div class="r-head"><span class="r-num">9</span><h3>Деплой</h3><span class="r-who">сайт оновлюється сам</span></div>
+    <div class="r-rows">
+      <div><b>Що відбувається</b><p>Після злиття GitHub сам збирає сайт і викладає його в інтернет. Зазвичай це займає хвилину-дві.</p></div>
+      <div><b>На що схоже</b><p>Новий тираж книжки сам з’являється на полицях.</p></div>
+    </div>
+    <p class="r-say"><b>Що робити</b>Відкрийте сайт. Не бачите змін — оновіть сторінку з Cmd+Shift+R.</p>
+  </article>
+</div>
+
+<div class="mine">
+  <h3>А так це виглядає для вас</h3>
+  <p class="sub">Гілки, коміти й PR Claude робить сам. Ваша частина — п’ять кроків, і найважливіший з них — перевірити, перш ніж відправляти.</p>
+  <div class="m-steps">
+    <div class="m-step"><span class="n">1</span><b>Ідея</b><p>Опишіть, що хочете, усе одним повідомленням.</p><q>Хочу на своїй вкладці розділ «Хобі», фон світлішим і більший заголовок</q></div>
+    <div class="m-step"><span class="n">2</span><b>Зміни</b><p>Claude робить зміни. Ви чекаєте й нічого не відправляєте.</p></div>
+    <div class="m-step check"><span class="n">3</span><b>Перевірка</b><p>Подивіться результат на власні очі.</p><q>Покажи мені візуалізацію</q><q>Запусти сайт локально</q></div>
+    <div class="m-step fix"><span class="n">4</span><b>Правки</b><p>Є недоліки — скажіть, що саме виправити, знову одним повідомленням.</p><q>Заголовок задовгий, а розділ «Хобі» постав вище</q></div>
+    <div class="m-step send"><span class="n">5</span><b>Відправити</b><p>Лише коли все подобається.</p><q>Готово, відправ на GitHub</q></div>
+    <div class="m-loop">↺ повторюйте 3 і 4, доки все не буде як треба</div>
+  </div>
+  <div class="m-after"><b>Далі все само:</b><span>AI перевіряє</span>→<span>AI зливає, якщо все гаразд</span>→<span>сайт оновлюється за хвилину-дві</span></div>
+</div>
+
+</section>
+
+<section>
+  <h2>localhost чи сайт: де що видно</h2>
+  <p class="sub">Та сама сторінка може жити у двох місцях, і бачать її різні люди.</p>
+  <div class="grid2 places">
+    <div class="card" style="--c: var(--gold)">
+      <div class="addr"><span class="dots"><i></i><i></i><i></i></span><code>http://localhost:3000</code></div>
+      <h3>Чернетка на вашому комп’ютері</h3>
+      <ul>
+        <li>бачите <b>лише ви</b>: посилання не спрацює в колеги</li>
+        <li>зміни видно одразу, щойно Claude їх зробив</li>
+        <li>працює, поки запущений (<code>npm run dev</code> або «Покажи мені сайт»)</li>
+        <li>тут можна пробувати що завгодно</li>
+      </ul>
+    </div>
+    <div class="card" style="--c: var(--green)">
+      <div class="addr"><span class="dots"><i></i><i></i><i></i></span><code>https://kastafieva.github.io/team-site/</code></div>
+      <h3>Справжній сайт в інтернеті</h3>
+      <ul>
+        <li>бачать <b>усі</b>, хто має посилання</li>
+        <li>оновлюється лише після злиття PR і деплою, за хвилину-дві</li>
+        <li>працює завжди, навіть коли ваш ноутбук вимкнений</li>
+        <li>сюди потрапляє тільки те, що пройшло перевірку</li>
+      </ul>
     </div>
   </div>
-  <div class="cards" style="margin-top:12px">
-    <div class="card line"><div class="ic">🎯</div><h3>Ціль</h3><p>Що має вийти в результаті.</p></div>
-    <div class="card line"><div class="ic">📍</div><h3>Місце</h3><p>Яка сторінка чи частина.</p></div>
-    <div class="card line"><div class="ic">🧩</div><h3>Приклад</h3><p>Скриншот чи посилання «як тут».</p></div>
-    <div class="card line"><div class="ic">✂️</div><h3>Маленькими кроками</h3><p>Одна зміна — один запит.</p></div>
+  <p class="note">Не бачите своїх змін на сайті? Спершу перевірте, що PR злитий і деплой пройшов, а потім оновіть сторінку з Cmd+Shift+R.</p>
+</section>
+
+<section>
+  <h2>Як писати промпт</h2>
+  <p class="sub">Чим точніше і повніше прохання, тим менше Claude читає зайвого і тим менше кіл переробок.</p>
+  <div class="ex">
+    <div class="v"><span class="tag">Розмито</span><q>Зроби сайт кращим</q><small>Claude перечитує весь проєкт, вгадує, ви просите переробити — і так кілька кіл.</small></div>
+    <div class="c"><span class="tag">Чітко</span><q>На моїй вкладці зроби заголовок більшим, фон світло-зеленим і додай розділ «Хобі»: біг, кераміка, настолки. Решту не чіпай</q><small>Одне коло: Claude відкриває лише вашу вкладку.</small></div>
+    <div class="save"><span>Ліміту витрачено<small>червоне — розмито, зелене — чітко</small></span><div class="bars"><div class="bar bv"><i></i></div><div class="bar bc"><i style="width:35%"></i></div></div><strong>≈ −65%</strong></div>
+  </div>
+
+  <div class="ex">
+    <div class="v"><span class="tag">Розмито</span><q>Зміни колір кнопки</q><q>…а тепер шрифт</q><q>…а тепер відступ</q><small>Три повідомлення: кожне знову тягне за собою всю розмову.</small></div>
+    <div class="c"><span class="tag">Чітко</span><q>Кнопку «Надіслати» зроби зеленою, шрифт на ній жирнішим, а відступ над нею більшим</q><small>Одне повідомлення — одна зміна.</small></div>
+    <div class="save"><span>Ліміту витрачено<small>червоне — розмито, зелене — чітко</small></span><div class="bars"><div class="bar bv"><i></i></div><div class="bar bc"><i style="width:45%"></i></div></div><strong>≈ −55%</strong></div>
+  </div>
+
+  <div class="ex">
+    <div class="v"><span class="tag">Розмито</span><q>Чому не працює?</q><small>Claude шукає проблему по всьому проєкту і перепитує.</small></div>
+    <div class="c"><span class="tag">Чітко</span><q>На сторінці «Звіт» після натискання «Завантажити» нічого не відбувається, а раніше працювало. Знайди і виправ, решту не чіпай</q><small>Claude одразу знає, де шукати.</small></div>
+    <div class="save"><span>Ліміту витрачено<small>червоне — розмито, зелене — чітко</small></span><div class="bars"><div class="bar bv"><i></i></div><div class="bar bc"><i style="width:30%"></i></div></div><strong>≈ −70%</strong></div>
+  </div>
+
+  <div class="ex">
+    <div class="v"><span class="tag">Розмито</span><q>Перевір увесь проєкт і покращ код</q><small>Найдорожче прохання: Claude читає все і змінює багато.</small></div>
+    <div class="c"><span class="tag">Чітко</span><q>Перевір лише форму «Контакти»: чи всі поля обов’язкові і чи є підказки під ними</q><small>Читає один файл, змінює лише потрібне.</small></div>
+    <div class="save"><span>Ліміту витрачено<small>червоне — розмито, зелене — чітко</small></span><div class="bars"><div class="bar bv"><i></i></div><div class="bar bc"><i style="width:20%"></i></div></div><strong>≈ −80%</strong></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <b>Формула чіткого прохання</b>
+    <ul>
+      <li><b>що</b> зробити — конкретний результат</li>
+      <li><b>де</b> — сторінка, розділ, кнопка</li>
+      <li><b>як</b> має виглядати — приклад або опис</li>
+      <li><b>чого не чіпати</b></li>
+      <li>усе, що хочете змінити, — <b>в одному повідомленні</b></li>
+    </ul>
+    <p class="note">Відсотки — теоретична оцінка: реальна економія залежить від проєкту і розмови, але порядок такий.</p>
   </div>
 </section>
 
-<!-- 4. РОБОЧИЙ ЦИКЛ -->
-<section class="sec">
-  <h2><span class="n">4</span>Робочий цикл</h2>
-  <p class="intro muted">Як зазвичай виглядає робота над однією зміною.</p>
-  <ol class="loop">
-    <li class="soft"><span class="ic">✍️</span><b>Опишіть</b><span class="muted">що потрібно</span></li>
-    <li class="soft"><span class="ic">👀</span><b>Подивіться</b><span class="muted">що вийшло</span></li>
-    <li class="soft"><span class="ic">🔁</span><b>Уточніть</b><span class="muted">що змінити</span></li>
-    <li class="soft"><span class="ic">📤</span><b>Відправте</b><span class="muted">на перевірку</span></li>
-  </ol>
-  <p class="loop-note muted">↻ Повторюйте, доки результат не сподобається.</p>
+<section>
+  <h2>Хто за це платить</h2>
+  <p class="sub">Claude рахує все в токенах — шматочках тексту. Платить той, чий Claude працює.</p>
+  <div class="grid3 who">
+    <div class="card" style="--c: var(--gold)">
+      <span class="payer">Ваша підписка</span>
+      <h3>Ви пишете Claude на своєму ноутбуці</h3>
+      <p>Розмова в Vibe Desktop чи Claude йде з вашого ліміту підписки. Закінчився ліміт — чекаєте, поки він відновиться.</p>
+    </div>
+    <div class="card" style="--c: var(--berry)">
+      <span class="payer">Рахунок компанії</span>
+      <h3>AI на GitHub</h3>
+      <p>Коли зміна вже на GitHub, рев’ю і злиття в D2 робить AI за рахунок компанії: кожен токен оплачує компанія, а не ваша підписка.</p>
+    </div>
+    <div class="card" style="--c: var(--berry)">
+      <span class="payer">Рахунок компанії</span>
+      <h3>Ви користуєтесь платформою D2</h3>
+      <p>AI-функції всередині самої D2 теж працюють за рахунок компанії, а не вашої підписки.</p>
+    </div>
+  </div>
+  <p class="bigtip">«Не моя підписка» не означає «безкоштовно»: зайві запити на GitHub і в D2 — це гроші компанії.</p>
 </section>
 
-<!-- 5. БЕЗПЕКА -->
-<section class="sec">
-  <h2><span class="n">5</span>Безпека: що можна і що не можна</h2>
-  <p class="intro muted">Найважливіші правила роботи з AI в компанії.</p>
+<section>
+  <h2>Ліміт підписки</h2>
+  <p class="sub">На платних планах Claude є два «баки», і обидва спільні для чату та Claude Code.</p>
+  <div class="tanks">
+    <div class="card tank"><div class="glass"><i></i></div><div><b>Сесійний ліміт</b>відновлюється кожні 5 годин</div></div>
+    <div class="card tank"><div class="glass week"><i></i></div><div><b>Тижневий ліміт</b>відновлюється раз на тиждень; час видно в Settings → Usage</div></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card fast">
+      <b>Що з’їдає ліміт швидше</b>
+      <ul>
+        <li>довгі розмови: кожне нове повідомлення тягне за собою всю попередню історію</li>
+        <li>великі вкладені файли</li>
+        <li>багато дрібних повідомлень «а ще ось це»: кожне знову тягне всю розмову</li>
+        <li>розмиті задачі «зроби, щоб було краще»</li>
+        <li>потужніша модель і вищий рівень зусиль</li>
+      </ul>
+    </div>
+    <div class="card tips">
+      <b>Як економити</b>
+      <ul>
+        <li>нова задача — нова розмова</li>
+        <li>збирайте правки в одне чітке повідомлення</li>
+        <li>спершу план, потім робота</li>
+        <li>не прикладайте файли «про всяк випадок»</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Безпека</h2>
+  <p class="sub">Claude має правила безпеки, але відповідаємо за дані ми.</p>
   <div class="rules">
-    <div class="soft yes">
+    <div class="card yes">
       <h3>Можна</h3>
       <ul>
-        <li>Вигадані тестові дані</li>
-        <li>Описувати структуру таблиці</li>
-        <li>Питати, якщо щось незрозуміло</li>
+        <li>ключі й паролі — лише у файлі <code>.env</code> на своєму комп’ютері</li>
+        <li>тестові дані: «Іван Тест, test@example.com»</li>
+        <li>описувати структуру: назви колонок, текст помилки</li>
+        <li>питати «що станеться, якщо…» перед незворотною дією</li>
       </ul>
     </div>
-    <div class="bad no">
+    <div class="card no">
       <h3>Не можна</h3>
       <ul>
-        <li>Паролі, ключі, токени</li>
-        <li>Реальні дані клієнтів і колег</li>
-        <li>Конфіденційні документи</li>
+        <li>вставляти ключі, паролі, токени в чат, листи, Slack</li>
+        <li>завантажувати документи «Конфіденційно», «ДСК», договори, фінзвіти</li>
+        <li>реальні імена, телефони, паспортні дані клієнтів і колег</li>
+        <li>приватне на публічних сайтах, як цей</li>
+        <li>погоджуватися на зміни, яких не розумієте</li>
       </ul>
     </div>
   </div>
+  <div class="alarm"><b>Ключ чи пароль потрапив у чат або на GitHub?</b> Не намагайтеся його сховати: вважайте розкритим, замініть і одразу скажіть відповідальному за безпеку.</div>
 </section>
 
-<!-- 6. ІНСТРУМЕНТИ -->
-<section class="sec">
-  <h2><span class="n">6</span>Інструменти</h2>
-  <p class="intro muted">Чим користується команда і для чого.</p>
-  <div class="cards">
-    <div class="card line"><div class="ic">🖥️</div><h3>Назва інструмента</h3><p>Для чого він і коли ним користуватись.</p></div>
-    <div class="card line"><div class="ic">🐙</div><h3>Назва інструмента</h3><p>Для чого він і коли ним користуватись.</p></div>
-    <div class="card line"><div class="ic">💬</div><h3>Назва інструмента</h3><p>Для чого він і коли ним користуватись.</p></div>
+<section>
+  <h2>Золоті правила</h2>
+  <ol class="gold">
+    <li>Одна задача — одна гілка і одна розмова з Claude.</li>
+    <li>Спершу план, потім робота.</li>
+    <li>Одне продумане прохання замість десяти дрібних.</li>
+    <li>Ніколи напряму в main: усе через PR.</li>
+    <li>Незрозуміло — попросіть пояснити простими словами.</li>
+    <li>Не впевнені — спитайте «що станеться, якщо…».</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Словничок</h2>
+  <div class="words">
+    <div><b>Репозиторій</b><span>спільна папка проєкту на GitHub з усією історією змін</span></div>
+    <div><b>main</b><span>головна версія — та, що працює на сайті</span></div>
+    <div><b>Гілка</b><span>ваша чернетка; головна версія від неї не змінюється</span></div>
+    <div><b>Коміт</b><span>збереження зміни з підписом; до нього можна повернутися</span></div>
+    <div><b>Пуш</b><span>відправити збереження з комп’ютера на GitHub</span></div>
+    <div><b>PR</b><span>запит «додайте мої зміни в головну версію»</span></div>
+    <div><b>Рев’ю і перевірки</b><span>перегляд і автоматичні тести перед прийняттям</span></div>
+    <div><b>Злиття і деплой</b><span>зміни прийнято, сайт оновився сам</span></div>
+    <div><b>Токен</b><span>шматочок тексту; у токенах рахують роботу Claude і платять за них</span></div>
+    <div><b>Ключ</b><span>пароль, з яким програма працює з Claude від імені компанії; його не показують нікому</span></div>
   </div>
 </section>
 
-<!-- 7. СЛОВНИЧОК -->
-<section class="sec">
-  <h2><span class="n">7</span>Словничок</h2>
-  <p class="intro muted">Слова, які ви почуєте, простими словами.</p>
-  <dl class="glossary soft">
-    <dt>Промпт</dt><dd>Ваш запит до AI, звичайним текстом.</dd>
-    <dt>Гілка</dt><dd>Окрема чернетка проєкту, де можна пробувати без ризику.</dd>
-    <dt>Коміт</dt><dd>Збережений крок роботи з коротким описом.</dd>
-    <dt>PR</dt><dd>Запит на перевірку: колега дивиться зміну перед тим, як вона потрапить на сайт.</dd>
-  </dl>
-</section>
-
-<!-- 8. ПИТАННЯ -->
-<section class="sec">
-  <h2><span class="n">8</span>Часті питання</h2>
-  <p class="intro muted">Натисніть на питання, щоб побачити відповідь.</p>
-  <details class="soft"><summary>Що робити, якщо AI зробив не те?</summary><p>Відповідь на питання.</p></details>
-  <details class="soft"><summary>Чи можу я щось зламати?</summary><p>Відповідь на питання.</p></details>
-  <details class="soft"><summary>Скільки це коштує і чи є ліміти?</summary><p>Відповідь на питання.</p></details>
-</section>
-
-<!-- 9. ЧЕКЛІСТ -->
-<section class="sec">
-  <h2><span class="n">9</span>Чекліст: я готовий/готова</h2>
-  <ul class="check line">
-    <li>Маю доступ до інструментів</li>
-    <li>Знаю, кого питати</li>
-    <li>Прочитав(ла) правила безпеки</li>
-    <li>Зробив(ла) першу зміну</li>
-    <li>Відправив(ла) її на перевірку</li>
-    <li>Знаю, де шукати відповіді</li>
-  </ul>
-</section>
-
-<!-- КОГО ПИТАТИ -->
-<aside class="help">
-  <span class="ic">🙋</span>
-  <div>
-    <h2>Застрягли? Питайте!</h2>
-    <p>Хто допомагає з AI і де його знайти (робочий чат чи канал — без телефонів).</p>
-  </div>
-</aside>
+<p class="src">Ліміти підписки — за довідкою Claude: <a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work">How do usage and length limits work?</a></p>
