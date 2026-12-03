@@ -1,0 +1,37 @@
+<style>
+  .hello { display: flex; gap: 18px; align-items: center; padding: 24px; border-radius: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 5%, transparent)); }
+  .avatar { flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; background: var(--accent); box-shadow: inset -4px -5px 0 rgba(0,0,0,.15), inset 4px 4px 0 rgba(255,255,255,.25); animation: bloom 4s ease-in-out infinite; }
+  @keyframes bloom { 50% { transform: rotate(10deg) scale(1.05); } }
+  .hello h1 { margin: 0 0 6px; }
+  .hello p { margin: 0; color: color-mix(in srgb, currentColor 70%, transparent); }
+  .facts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+  .facts li { padding: 14px 16px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, currentColor 14%, transparent); }
+  .facts li::before { content: "🌸"; display: block; margin-bottom: 6px; }
+  .wish { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+  .wish div { padding: 16px 18px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .wish b { display: block; margin-bottom: 4px; color: var(--accent); }
+  .wish p { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .avatar { animation: none; } }
+  @media (max-width: 480px) { .hello { flex-direction: column; align-items: flex-start; } }
+</style>
+
+<header class="hello">
+  <div class="avatar">🌸</div>
+  <div>
+    <h1>Привіт, я Анна</h1>
+    <p>Тестова вкладка: тут буде кілька речень про мене, чим я займаюсь у команді й що люблю поза роботою.</p>
+  </div>
+</header>
+
+<h2>Три факти про мене</h2>
+<ul class="facts">
+  <li>Перший факт</li>
+  <li>Другий факт</li>
+  <li>Третій факт</li>
+</ul>
+
+<h2>Для таємного Санти</h2>
+<div class="wish">
+  <div><b>Буду рада</b><p>Що мені приємно отримати.</p></div>
+  <div><b>Краще не дарувати</b><p>Чого не треба.</p></div>
+</div>
