@@ -1,6 +1,7 @@
 {
   "title": "Онбординг",
-  "author": "Анна Корженко",
+  "author": "Команда",
   "icon": "✨",
-  "color": "#1f9e8f"
+  "color": "#e2364b",
+  "pinned": true
 }

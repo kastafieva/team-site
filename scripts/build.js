@@ -63,7 +63,10 @@ for (const slug of folders) {
   if (meta.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(meta.color)) {
     errors.push(`${where}/tab.json: колір має бути у форматі #RRGGBB, наприклад #ff2e7e`);
   }
-  const extra = Object.keys(meta).filter((k) => !(k in FIELDS) && !(k in OPTIONAL));
+  if (meta.pinned !== undefined && typeof meta.pinned !== 'boolean') {
+    errors.push(`${where}/tab.json: "pinned" — це true або false`);
+  }
+  const extra = Object.keys(meta).filter((k) => !(k in FIELDS) && !(k in OPTIONAL) && k !== 'pinned');
   if (extra.length) errors.push(`${where}/tab.json: зайві поля ${extra.join(', ')} (дозволено title, author, icon, color)`);
 
   const pagePath = path.join(dir, 'page.html');
@@ -93,7 +96,7 @@ for (const slug of folders) {
     copies.push([full, slug, f]);
   }
 
-  tabs.push({ slug, title: meta.title, author: meta.author, icon: meta.icon, color: meta.color });
+  tabs.push({ slug, title: meta.title, author: meta.author, icon: meta.icon, color: meta.color, pinned: meta.pinned === true || undefined });
 }
 
 const titles = tabs.map((t) => (t.title || '').trim().toLowerCase());
