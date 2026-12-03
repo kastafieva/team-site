@@ -1,10 +1,17 @@
-# Доступ для воркшопу: людина створює заявку (issue) з назвою «Доступ…» і кодовим словом,
+# Доступ для воркшопу: людина створює заявку (issue) з кодовим словом у назві або тексті,
 # а робот сам надсилає їй запрошення в репозиторій. Нікого не треба додавати вручну.
 #
-# Налаштування (Settings → Secrets and variables → Actions):
-#   секрет  ACCESS_TOKEN — fine-grained токен лише на цей репозиторій з правом Administration: Read and write
-#   секрет  ACCESS_CODE  — кодове слово, яке ви скажете на воркшопі (наприклад, ялинка)
-#   змінна  ACCESS_OPEN  — true на час воркшопу; після нього поставте false або видаліть
+# Заявку зазвичай залишає Vibe Desktop сам, одразу після входу людини в GitHub.
+#
+# Налаштування:
+#   Settings → Environments → середовище «access», Deployment branches: лише main;
+#   у ньому секрети:
+#     ACCESS_TOKEN — fine-grained токен лише на цей репозиторій з правом Administration: Read and write
+#     ACCESS_CODE  — кодове слово (те саме, що в Vibe Desktop, src-tauri/src/projects/join.rs)
+#   Settings → Secrets and variables → Actions → Variables:
+#     ACCESS_OPEN  — true на час воркшопу; після нього поставте false або видаліть
+# Середовище з обмеженням на main потрібне, щоб учасник не міг прочитати токен
+# автоматизацією зі своєї гілки.
 name: Доступ для воркшопу
 
 on:
@@ -16,8 +23,8 @@ permissions:
 
 jobs:
   grant:
-    if: contains(github.event.issue.title, 'Доступ')
     runs-on: ubuntu-latest
+    environment: access
     steps:
       - name: Перевірити заявку і надіслати запрошення
         env:
@@ -25,6 +32,7 @@ jobs:
           ADMIN_TOKEN: ${{ secrets.ACCESS_TOKEN }}
           CODE: ${{ secrets.ACCESS_CODE }}
           OPEN: ${{ vars.ACCESS_OPEN }}
+          TITLE: ${{ github.event.issue.title }}
           BODY: ${{ github.event.issue.body }}
           LOGIN: ${{ github.event.issue.user.login }}
           ISSUE: ${{ github.event.issue.number }}
@@ -34,6 +42,19 @@ jobs:
             gh issue comment "$ISSUE" --repo "$REPO" --body "$1"
             gh issue close "$ISSUE" --repo "$REPO"
           }
+
+          # Чи схожа заявка на прохання про доступ, і чи є в ній кодове слово (без урахування регістру).
+          kind=$(python3 -c '
+          import os
+          text = ((os.environ.get("TITLE") or "") + "\n" + (os.environ.get("BODY") or "")).lower()
+          code = (os.environ.get("CODE") or "").strip().lower()
+          if code and code in text: print("code")
+          elif "доступ" in text: print("ask")
+          else: print("other")
+          ')
+
+          # Заявки не про доступ робот не чіпає.
+          if [ "$kind" = "other" ]; then exit 0; fi
 
           if [ "$OPEN" != "true" ]; then
             reply "Зараз доступ автоматично не видається. Зверніться до ведучої воркшопу."
@@ -45,8 +66,7 @@ jobs:
             exit 1
           fi
 
-          # Кодове слово шукаємо в тексті заявки без урахування регістру.
-          if ! python3 -c 'import os,sys; sys.exit(0 if os.environ["CODE"].strip().lower() in (os.environ.get("BODY") or "").lower() else 1)'; then
+          if [ "$kind" != "code" ]; then
             reply "Кодове слово не підходить. Перевірте його і створіть заявку ще раз."
             exit 0
           fi
@@ -56,4 +76,4 @@ jobs:
             exit 1
           fi
 
-          reply "Готово, @$LOGIN! Запрошення надіслано. Прийміть його тут: https://github.com/$REPO/invitations або попросіть Claude: «Прийми моє запрошення в репозиторій»."
+          reply "Готово, @$LOGIN! Запрошення надіслано. Vibe Desktop прийме його сам: відкрийте або оновіть список проєктів. Без апки прийміть його тут: https://github.com/$REPO/invitations"
