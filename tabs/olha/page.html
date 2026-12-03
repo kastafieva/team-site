@@ -1,8 +1,9 @@
 <style>
-  .bauble-page { max-width: 680px; margin: 0 auto; text-align: center; }
-  .bauble-page h1 { margin-bottom: 8px; color: #d2a742; }
-  .bauble-intro { margin: 0 auto 20px; max-width: 440px; opacity: .78; }
-  .bauble-frame {
+  .holiday-page { max-width: 680px; margin: 0 auto; }
+  .holiday-hero { text-align: center; }
+  .holiday-page h1 { margin-bottom: 8px; color: #d2a742; }
+  .holiday-intro { margin: 0 auto 20px; max-width: 440px; opacity: .78; }
+  .ornament-frame {
     position: relative;
     overflow: hidden;
     padding: clamp(16px, 5vw, 34px);
@@ -12,16 +13,35 @@
       radial-gradient(ellipse at 50% 10%, color-mix(in srgb, #d2a742 18%, transparent), transparent 58%),
       color-mix(in srgb, #d2a742 5%, transparent);
   }
-  .bauble-art { display: block; width: min(100%, 430px); margin: 0 auto; }
-  .bauble-caption { margin: 16px 0 0; color: #d2a742; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
-  @media (max-width: 480px) { .bauble-frame { padding: 12px; border-radius: 20px; } }
+  .ornament-art { display: block; width: min(100%, 430px); margin: 0 auto; }
+  .ornament-caption { margin: 16px 0 0; color: #d2a742; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+  .santa-section { margin-top: 28px; }
+  .santa-section h2 { margin-bottom: 12px; }
+  .santa-note { margin-bottom: 14px; opacity: .78; }
+  .santa-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+  .santa-cards li { padding: 16px 18px; border: 1.5px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 16px; background: color-mix(in srgb, #d2a742 9%, transparent); }
+  .santa-cards b { display: block; margin-bottom: 4px; color: #c69a32; }
+  .santa-cards p { margin: 0; opacity: .78; }
+  @media (max-width: 480px) { .ornament-frame { padding: 12px; border-radius: 20px; } }
 </style>
 
-<section class="bauble-page" aria-labelledby="bauble-title">
-  <h1 id="bauble-title">Новорічна кулька Ольги</h1>
-  <p class="bauble-intro">Золото, квіти й трішки святкового сяйва — особлива прикраса для ялинки.</p>
-  <div class="bauble-frame">
-    <img class="bauble-art" src="bauble.svg" alt="Золота новорічна кулька з білими квітами та іменем Ольга" />
-    <p class="bauble-caption">З теплом до свят</p>
+<section class="holiday-page" aria-labelledby="holiday-title">
+  <header class="holiday-hero">
+    <h1 id="holiday-title">Зі святами, Ольго!</h1>
+    <p class="holiday-intro">Золото, квіти й трішки святкового сяйва — з теплом до свят.</p>
+  </header>
+  <div class="ornament-frame">
+    <img class="ornament-art" src="bauble.svg" alt="Золота ялинкова прикраса з білими квітами та іменем Ольга" />
+    <p class="ornament-caption">З теплом до свят</p>
   </div>
+  <section class="santa-section" aria-labelledby="santa-title">
+    <h2 id="santa-title">Підказки для Таємного Санти</h2>
+    <p class="santa-note">Кілька ідей, які допоможуть обрати приємний подарунок:</p>
+    <ul class="santa-cards">
+      <li><b>Що мене потішить</b><p>Маленькі радощі, затишні речі або щось зроблене власноруч.</p></li>
+      <li><b>Мої улюблені смаки й кольори</b><p>Можна додати улюблений чай, смаколики чи відтінки.</p></li>
+      <li><b>Мої інтереси</b><p>Квіти, творчість, книги чи інші захоплення.</p></li>
+      <li><b>Краще не дарувати</b><p>Тут можна вказати речі, які не підійдуть або не принесуть радості.</p></li>
+    </ul>
+  </section>
 </section>
