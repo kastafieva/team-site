@@ -1,0 +1,262 @@
+<!-- Онбординг: як працювати з AI у вайбкодингу.
+     Це каркас сторінки: структура й стилі готові, текст у кожному блоці — приклад, його можна замінити.
+     Щоб додати ще один пункт, скопіюйте сусідній блок (картку, крок, питання) і змініть текст. -->
+<style>
+  .page { max-width: 820px; }
+  .muted { color: color-mix(in srgb, currentColor 65%, transparent); }
+  .soft { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .line { border: 1.5px solid color-mix(in srgb, currentColor 14%, transparent); }
+
+  /* Нотатка-чернетка вгорі — приберіть її, коли текст буде готовий */
+  .draft { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin: 0 0 24px; border: 1.5px dashed var(--accent); border-radius: 12px; font-size: 14px; }
+  .draft b { color: var(--accent); }
+
+  /* Шапка */
+  .hero { position: relative; overflow: hidden; padding: 28px 28px 24px; border-radius: 24px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 4%, transparent)); }
+  .hero::after { content: "✨"; position: absolute; right: 22px; top: 14px; font-size: 64px; opacity: .25; animation: float 5s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px) rotate(8deg); } }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .hero h1 { max-width: 15em; }
+  .hero .lead { font-size: 18px; max-width: 34em; margin: 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 20px; }
+  .facts div { padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, Canvas 70%, transparent); }
+  .facts b { display: block; font-size: 20px; font-family: Manrope, Inter, sans-serif; }
+  .facts span { font-size: 13px; }
+
+  /* Заголовок розділу з номером */
+  .sec { margin-top: 44px; }
+  .sec > h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; }
+  .sec > h2 .n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 16px; }
+  .sec > .intro { margin: 0 0 16px; }
+
+  /* Картки */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+  .card { padding: 16px 18px; border-radius: 16px; }
+  .card .ic { font-size: 24px; line-height: 1; margin-bottom: 10px; }
+  .card h3 { margin: 0 0 4px; font-size: 16px; }
+  .card p { margin: 0; font-size: 15px; }
+
+  /* Кроки */
+  .steps { list-style: none; counter-reset: s; padding: 0; margin: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 20px 52px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--accent); border: 2px solid var(--accent); }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 38px; bottom: 4px; width: 2px; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .steps h3 { margin: 4px 0 2px; font-size: 16px; }
+  .steps p { margin: 0; }
+
+  /* Погано / добре */
+  .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+  .compare > div { padding: 16px 18px; border-radius: 16px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 10px; border-radius: 99px; margin-bottom: 10px; }
+  .bad { background: color-mix(in srgb, #e2364b 9%, transparent); }
+  .bad .tag { background: #e2364b; color: #fff; }
+  .good { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .good .tag { background: var(--accent); color: #fff; }
+  .prompt { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, Canvas 75%, transparent); font-style: italic; }
+  .why { margin: 0; font-size: 14px; }
+
+  /* Робочий цикл */
+  .loop { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .loop li { flex: 1 1 130px; padding: 14px; border-radius: 16px; text-align: center; }
+  .loop li b { display: block; font-size: 15px; }
+  .loop li span { font-size: 13px; }
+  .loop li .ic { display: block; font-size: 26px; margin-bottom: 6px; }
+  .loop-note { margin: 10px 0 0; font-size: 14px; text-align: center; }
+
+  /* Можна / не можна */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+  .rules > div { padding: 16px 18px; border-radius: 16px; }
+  .rules h3 { margin: 0 0 8px; font-size: 16px; }
+  .rules ul { list-style: none; padding: 0; margin: 0; }
+  .rules li { position: relative; padding: 4px 0 4px 28px; }
+  .rules li::before { position: absolute; left: 0; top: 4px; font-weight: 700; }
+  .yes li::before { content: "✓"; color: var(--accent); }
+  .no li::before { content: "✕"; color: #e2364b; }
+
+  /* Словничок */
+  .glossary { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 0; border-radius: 16px; overflow: hidden; }
+  .glossary dt, .glossary dd { margin: 0; padding: 10px 16px; border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+  .glossary dt:first-of-type, .glossary dt:first-of-type + dd { border-top: 0; }
+  .glossary dt { font-weight: 700; color: var(--accent); }
+
+  /* Питання */
+  details { border-radius: 14px; margin-bottom: 8px; }
+  summary { cursor: pointer; list-style: none; padding: 12px 44px 12px 16px; font-weight: 600; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--accent); transition: transform .2s; }
+  details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  details > p { margin: 0; padding: 0 16px 14px; }
+
+  /* Чекліст */
+  .check { list-style: none; padding: 18px 20px; margin: 0; border-radius: 18px; columns: 2 220px; column-gap: 24px; }
+  .check li { position: relative; padding: 5px 0 5px 32px; break-inside: avoid; }
+  .check li::before { content: ""; position: absolute; left: 0; top: 7px; width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--accent); }
+
+  /* Фінальна підказка */
+  .help { display: flex; gap: 16px; align-items: center; margin-top: 44px; padding: 20px 22px; border-radius: 20px; background: var(--accent); color: #fff; }
+  .help .ic { font-size: 36px; line-height: 1; }
+  .help h2 { margin: 0 0 4px; font-size: 20px; }
+  .help p { margin: 0; opacity: .92; }
+
+  @media (prefers-reduced-motion: reduce) { .hero::after { animation: none; } }
+  @media (max-width: 520px) {
+    .hero { padding: 22px 18px 18px; }
+    .hero::after { font-size: 44px; }
+    .glossary { grid-template-columns: 1fr; }
+    .glossary dd { border-top: 0; padding-top: 0; }
+    .help { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+
+<p class="draft"><span>✏️</span><span><b>Чернетка.</b> Структура сторінки готова, а текст у блоках — лише приклад. Приберіть цю нотатку, коли заповните сторінку.</span></p>
+
+<!-- ШАПКА -->
+<header class="hero">
+  <span class="eyebrow">Онбординг · AI для вайбкодерів</span>
+  <h1>Як працювати з AI, навіть якщо ви не програмуєте</h1>
+  <p class="lead">Коротко про те, як ставити задачі AI-помічнику, перевіряти результат і не зламати нічого важливого.</p>
+  <div class="facts">
+    <div><b>15 хв</b><span class="muted">щоб прочитати</span></div>
+    <div><b>0</b><span class="muted">рядків коду від вас</span></div>
+    <div><b>7</b><span class="muted">кроків до першої зміни</span></div>
+  </div>
+</header>
+
+<!-- 1. ЩО ТАКЕ ВАЙБКОДИНГ -->
+<section class="sec">
+  <h2><span class="n">1</span>Що таке вайбкодинг</h2>
+  <p class="intro muted">Одне-два речення: ви описуєте ідею звичайними словами, а AI пише й запускає код.</p>
+  <div class="cards">
+    <div class="card soft"><div class="ic">💬</div><h3>Ви описуєте</h3><p>Що хочете бачити й навіщо — як колезі.</p></div>
+    <div class="card soft"><div class="ic">🤖</div><h3>AI робить</h3><p>Пише код, запускає його й показує результат.</p></div>
+    <div class="card soft"><div class="ic">👀</div><h3>Ви перевіряєте</h3><p>Дивитесь, клікаєте, просите змінити.</p></div>
+  </div>
+</section>
+
+<!-- 2. ПЕРШИЙ ДЕНЬ -->
+<section class="sec">
+  <h2><span class="n">2</span>Перший день: з чого почати</h2>
+  <p class="intro muted">Кроки по порядку. Щоб додати крок, скопіюйте один пункт списку.</p>
+  <ol class="steps">
+    <li><h3>Отримайте доступ</h3><p>До якого інструмента й у кого його попросити.</p></li>
+    <li><h3>Встановіть програму</h3><p>Яку саме і де її знайти.</p></li>
+    <li><h3>Відкрийте проєкт</h3><p>Де лежить командний проєкт і як його відкрити.</p></li>
+    <li><h3>Зробіть першу маленьку зміну</h3><p>Наприклад, власну вкладку на цьому сайті.</p></li>
+    <li><h3>Відправте на перевірку</h3><p>Хто переглядає зміни й скільки це займає.</p></li>
+  </ol>
+</section>
+
+<!-- 3. ЯК ГОВОРИТИ З AI -->
+<section class="sec">
+  <h2><span class="n">3</span>Як ставити задачу AI</h2>
+  <p class="intro muted">Покажіть різницю на прикладі: розмитий запит і зрозумілий.</p>
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">Так собі</span>
+      <p class="prompt">«Зроби гарно»</p>
+      <p class="why muted">Чому погано: незрозуміло, що саме, де і для кого.</p>
+    </div>
+    <div class="good">
+      <span class="tag">Краще</span>
+      <p class="prompt">«На головній додай кнопку “Написати нам” під заголовком, у фірмовому кольорі»</p>
+      <p class="why muted">Чому добре: є місце, дія і як має виглядати.</p>
+    </div>
+  </div>
+  <div class="cards" style="margin-top:12px">
+    <div class="card line"><div class="ic">🎯</div><h3>Ціль</h3><p>Що має вийти в результаті.</p></div>
+    <div class="card line"><div class="ic">📍</div><h3>Місце</h3><p>Яка сторінка чи частина.</p></div>
+    <div class="card line"><div class="ic">🧩</div><h3>Приклад</h3><p>Скриншот чи посилання «як тут».</p></div>
+    <div class="card line"><div class="ic">✂️</div><h3>Маленькими кроками</h3><p>Одна зміна — один запит.</p></div>
+  </div>
+</section>
+
+<!-- 4. РОБОЧИЙ ЦИКЛ -->
+<section class="sec">
+  <h2><span class="n">4</span>Робочий цикл</h2>
+  <p class="intro muted">Як зазвичай виглядає робота над однією зміною.</p>
+  <ol class="loop">
+    <li class="soft"><span class="ic">✍️</span><b>Опишіть</b><span class="muted">що потрібно</span></li>
+    <li class="soft"><span class="ic">👀</span><b>Подивіться</b><span class="muted">що вийшло</span></li>
+    <li class="soft"><span class="ic">🔁</span><b>Уточніть</b><span class="muted">що змінити</span></li>
+    <li class="soft"><span class="ic">📤</span><b>Відправте</b><span class="muted">на перевірку</span></li>
+  </ol>
+  <p class="loop-note muted">↻ Повторюйте, доки результат не сподобається.</p>
+</section>
+
+<!-- 5. БЕЗПЕКА -->
+<section class="sec">
+  <h2><span class="n">5</span>Безпека: що можна і що не можна</h2>
+  <p class="intro muted">Найважливіші правила роботи з AI в компанії.</p>
+  <div class="rules">
+    <div class="soft yes">
+      <h3>Можна</h3>
+      <ul>
+        <li>Вигадані тестові дані</li>
+        <li>Описувати структуру таблиці</li>
+        <li>Питати, якщо щось незрозуміло</li>
+      </ul>
+    </div>
+    <div class="bad no">
+      <h3>Не можна</h3>
+      <ul>
+        <li>Паролі, ключі, токени</li>
+        <li>Реальні дані клієнтів і колег</li>
+        <li>Конфіденційні документи</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ІНСТРУМЕНТИ -->
+<section class="sec">
+  <h2><span class="n">6</span>Інструменти</h2>
+  <p class="intro muted">Чим користується команда і для чого.</p>
+  <div class="cards">
+    <div class="card line"><div class="ic">🖥️</div><h3>Назва інструмента</h3><p>Для чого він і коли ним користуватись.</p></div>
+    <div class="card line"><div class="ic">🐙</div><h3>Назва інструмента</h3><p>Для чого він і коли ним користуватись.</p></div>
+    <div class="card line"><div class="ic">💬</div><h3>Назва інструмента</h3><p>Для чого він і коли ним користуватись.</p></div>
+  </div>
+</section>
+
+<!-- 7. СЛОВНИЧОК -->
+<section class="sec">
+  <h2><span class="n">7</span>Словничок</h2>
+  <p class="intro muted">Слова, які ви почуєте, простими словами.</p>
+  <dl class="glossary soft">
+    <dt>Промпт</dt><dd>Ваш запит до AI, звичайним текстом.</dd>
+    <dt>Гілка</dt><dd>Окрема чернетка проєкту, де можна пробувати без ризику.</dd>
+    <dt>Коміт</dt><dd>Збережений крок роботи з коротким описом.</dd>
+    <dt>PR</dt><dd>Запит на перевірку: колега дивиться зміну перед тим, як вона потрапить на сайт.</dd>
+  </dl>
+</section>
+
+<!-- 8. ПИТАННЯ -->
+<section class="sec">
+  <h2><span class="n">8</span>Часті питання</h2>
+  <p class="intro muted">Натисніть на питання, щоб побачити відповідь.</p>
+  <details class="soft"><summary>Що робити, якщо AI зробив не те?</summary><p>Відповідь на питання.</p></details>
+  <details class="soft"><summary>Чи можу я щось зламати?</summary><p>Відповідь на питання.</p></details>
+  <details class="soft"><summary>Скільки це коштує і чи є ліміти?</summary><p>Відповідь на питання.</p></details>
+</section>
+
+<!-- 9. ЧЕКЛІСТ -->
+<section class="sec">
+  <h2><span class="n">9</span>Чекліст: я готовий/готова</h2>
+  <ul class="check line">
+    <li>Маю доступ до інструментів</li>
+    <li>Знаю, кого питати</li>
+    <li>Прочитав(ла) правила безпеки</li>
+    <li>Зробив(ла) першу зміну</li>
+    <li>Відправив(ла) її на перевірку</li>
+    <li>Знаю, де шукати відповіді</li>
+  </ul>
+</section>
+
+<!-- КОГО ПИТАТИ -->
+<aside class="help">
+  <span class="ic">🙋</span>
+  <div>
+    <h2>Застрягли? Питайте!</h2>
+    <p>Хто допомагає з AI і де його знайти (робочий чат чи канал — без телефонів).</p>
+  </div>
+</aside>
