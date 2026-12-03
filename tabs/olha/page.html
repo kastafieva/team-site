@@ -1,0 +1,27 @@
+<style>
+  .bauble-page { max-width: 680px; margin: 0 auto; text-align: center; }
+  .bauble-page h1 { margin-bottom: 8px; color: #d2a742; }
+  .bauble-intro { margin: 0 auto 20px; max-width: 440px; opacity: .78; }
+  .bauble-frame {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(16px, 5vw, 34px);
+    border: 1px solid color-mix(in srgb, #d2a742 32%, transparent);
+    border-radius: 28px;
+    background:
+      radial-gradient(ellipse at 50% 10%, color-mix(in srgb, #d2a742 18%, transparent), transparent 58%),
+      color-mix(in srgb, #d2a742 5%, transparent);
+  }
+  .bauble-art { display: block; width: min(100%, 430px); margin: 0 auto; }
+  .bauble-caption { margin: 16px 0 0; color: #d2a742; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+  @media (max-width: 480px) { .bauble-frame { padding: 12px; border-radius: 20px; } }
+</style>
+
+<section class="bauble-page" aria-labelledby="bauble-title">
+  <h1 id="bauble-title">Новорічна кулька Ольги</h1>
+  <p class="bauble-intro">Золото, квіти й трішки святкового сяйва — особлива прикраса для ялинки.</p>
+  <div class="bauble-frame">
+    <img class="bauble-art" src="bauble.svg" alt="Золота новорічна кулька з білими квітами та іменем Ольга" />
+    <p class="bauble-caption">З теплом до свят</p>
+  </div>
+</section>
