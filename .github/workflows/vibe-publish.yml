@@ -1,0 +1,112 @@
+# Vibe Publish: after every change saved to main, GitHub builds the site
+# and puts it online at https://vibe-publish-cloud.vibeeeeee.workers.dev/s/team-site/
+#
+# Added by the Vibe Publish app. No password or key is kept here: GitHub
+# itself vouches to Vibe Publish which repository this runs in.
+# To stop publishing, delete this file.
+
+name: Vibe Publish
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: vibe-publish
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the site and put it online
+        env:
+          VIBE_PUBLISH: https://vibe-publish-cloud.vibeeeeee.workers.dev
+          VIBE_SITE: team-site
+        run: |
+          cat > "$RUNNER_TEMP/vibe-publish.mjs" <<'VIBE'
+          import { createHash } from "node:crypto";
+          import { existsSync, readFileSync, readdirSync } from "node:fs";
+          import { join } from "node:path";
+          import { execSync } from "node:child_process";
+
+          const service = process.env.VIBE_PUBLISH;
+          const site = process.env.VIBE_SITE;
+          const fail = (text) => { console.log(`::error::${text}`); process.exit(1); };
+
+          // How the site is made: the project's own build script, or its files as they are.
+          let folder = null;
+          let plain = false;
+          if (existsSync("package.json")) {
+            const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+            if (pkg.scripts?.build) {
+              const uses = (name) => Boolean(pkg.dependencies?.[name] || pkg.devDependencies?.[name]);
+              folder = uses("next") ? "out" : uses("nuxt") ? ".output/public"
+                : uses("react-scripts") || uses("@sveltejs/kit") ? "build" : "dist";
+              execSync(existsSync("package-lock.json") ? "npm ci" : "npm install", { stdio: "inherit" });
+              execSync("npm run build", { stdio: "inherit" });
+            }
+          }
+          if (!folder) {
+            folder = [".", "public", "site", "docs"].find((dir) => existsSync(join(dir, "index.html")));
+            plain = true;
+          }
+          if (!folder || !existsSync(join(folder, "index.html"))) fail("No index.html: the site has no main page.");
+
+          // Every file a visitor gets: no hidden files; for plain sites, no packages or the AI's notes.
+          const skip = new Set(["node_modules", "functions", "claude.md", "claude.local.md", "agents.md", "gemini.md"]);
+          const files = {};
+          const where = {};
+          const walk = (dir, prefix) => {
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+              if (entry.name.startsWith(".")) continue;
+              if (plain && skip.has(entry.name.toLowerCase())) continue;
+              const path = join(dir, entry.name);
+              const name = prefix ? `${prefix}/${entry.name}` : entry.name;
+              if (entry.isDirectory()) walk(path, name);
+              else if (entry.isFile()) {
+                const bytes = readFileSync(path);
+                const sha = createHash("sha256").update(bytes).digest("hex");
+                files[name] = { sha, size: bytes.length };
+                where[sha] = path;
+              }
+            }
+          };
+          walk(folder, "");
+
+          // GitHub's ID token says which repository this is; it's good for minutes, only at Vibe Publish.
+          const asked = await fetch(`${process.env.ACTIONS_ID_TOKEN_REQUEST_URL}&audience=vibe-publish`, {
+            headers: { Authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+          });
+          if (!asked.ok) fail(`GitHub gave no ID token (${asked.status}).`);
+          const token = (await asked.json()).value;
+
+          const call = async (method, path, body) => {
+            const json = !(body instanceof Uint8Array);
+            const response = await fetch(`${service}/api${path}`, {
+              method,
+              headers: { Authorization: `Bearer ${token}`, ...(json ? { "Content-Type": "application/json" } : {}) },
+              body: json ? JSON.stringify(body) : body,
+            });
+            const text = await response.text();
+            if (!response.ok) fail(`Vibe Publish answered ${response.status}: ${text}`);
+            return JSON.parse(text);
+          };
+
+          // Only what Vibe Publish doesn't have yet goes up; then the site switches over at once.
+          const { missing } = await call("POST", `/sites/${site}/check`, { files });
+          for (const sha of missing) await call("PUT", `/blobs/${sha}`, readFileSync(where[sha]));
+          const { url } = await call("POST", `/sites/${site}/publish`, { files });
+          console.log(`Online: ${url}`);
+          VIBE
+          node "$RUNNER_TEMP/vibe-publish.mjs"
