@@ -1,5 +1,5 @@
 # Vibe Publish: after every change saved to main, GitHub builds the site
-# and puts it online at https://vibe-publish-cloud.vibeeeeee.workers.dev/s/team-site/
+# and puts it online at https://team-site-2.vibe1click.com
 #
 # Added by the Vibe Publish app. No password or key is kept here: GitHub
 # itself vouches to Vibe Publish which repository this runs in.
@@ -31,8 +31,8 @@ jobs:
           node-version: 22
       - name: Build the site and put it online
         env:
-          VIBE_PUBLISH: https://vibe-publish-cloud.vibeeeeee.workers.dev
-          VIBE_SITE: team-site
+          VIBE_PUBLISH: https://publish.vibe1click.com
+          VIBE_SITE: team-site-2
         run: |
           cat > "$RUNNER_TEMP/vibe-publish.mjs" <<'VIBE'
           import { createHash } from "node:crypto";
